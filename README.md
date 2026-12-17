@@ -1,6 +1,6 @@
 # Rank Confidence Sequences: project page
 
-The project page of *Rank Confidence Sequences: Anytime-Valid Leaderboards* by Hamed Khosravi and Xiaoming Huo (Georgia Institute of Technology), live at https://hamedkhosravi99.github.io/rank-confidence-sequences/.
+The project page of *Rank Confidence Sequences: Anytime-Valid Leaderboards* by Hamed Khosravi and Xiaoming Huo (Georgia Institute of Technology), accepted to ICLR 2027 ([OpenReview](https://openreview.net/forum?id=i4dRfFQJdM)), live at https://hamedkhosravi99.github.io/rank-confidence-sequences/.
 The Python package is in [rank-confidence-sequences-supplement](https://github.com/HamedKhosravi99/rank-confidence-sequences-supplement).
 
 The page is static, and everything is computed in the browser:
@@ -45,3 +45,23 @@ python3 -m http.server -d project_page 8765       # then open http://localhost:8
 ## Hosting
 
 GitHub Pages serves the `main` branch of this repository as it is (`.nojekyll` turns off Jekyll).
+
+## Citation
+
+Khosravi, H., & Huo, X. (2026). Rank confidence sequences: Anytime-valid leaderboards. In International Conference on Learning Representations (ICLR 2027).
+
+```bibtex
+@inproceedings{khosravi2026rank,
+  title     = {Rank Confidence Sequences: Anytime-Valid Leaderboards},
+  author    = {Khosravi, Hamed and Huo, Xiaoming},
+  booktitle = {International Conference on Learning Representations (ICLR 2027)},
+  year      = {2026},
+  url       = {https://openreview.net/forum?id=i4dRfFQJdM}
+}
+```
+
+`media/qr.svg` and `media/qr.png` are QR codes to the page, for posters and slides.
+
+## Licence
+
+The code is released under the MIT License (see `LICENSE`). The licence does not cover the Georgia Tech logo, which is a trademark of the Georgia Institute of Technology. The benchmark data come from the Open LLM Leaderboard (through tinyBenchmarks) and from HELM, under their own terms. The film's music is a public-domain recording.
