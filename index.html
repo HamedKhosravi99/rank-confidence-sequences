@@ -78,7 +78,9 @@ nav .scroll a:hover{color:var(--res)}
 .emails a:hover{color:var(--res);text-decoration:underline}
 .logo{display:inline-block;margin:0 0 22px}
 .logo img{display:block;width:clamp(200px,22vw,260px);height:auto}
-.venue{display:block;width:fit-content;margin:0 0 14px;padding:3px 12px;border:1.5px solid var(--res);border-radius:999px;color:var(--res);font-weight:700;font-size:15px}
+.venuebar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;margin:0 0 14px}
+.venuebar .iclr img{display:block;height:36px;width:auto;background:#fff;border-radius:8px;padding:3px 7px}
+.venue{display:inline-block;margin:0;padding:3px 12px;border:1.5px solid var(--res);border-radius:999px;color:var(--res);font-weight:700;font-size:15px}
 .claim{font-size:19px;line-height:1.5;margin:0 0 24px;max-width:30em}
 .claim em{font-style:normal;color:var(--res);font-weight:700}
 .race{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 16px 14px}
@@ -358,7 +360,7 @@ nav .scroll a[aria-current=true]{color:var(--res)}
  <div class="wrap hero">
   <div>
    <a class="logo" href="https://www.gatech.edu"><img src="img/gt-logo.svg" alt="Georgia Institute of Technology" width="720" height="162"></a>
-   <p class="venue">Accepted to ICLR 2027</p>
+   <div class="venuebar"><a class="iclr" href="https://iclr.cc/"><img src="img/iclr-logo.svg" alt="ICLR" width="282" height="84"></a><span class="venue">Accepted to ICLR 2027</span></div>
    <h1>Rank Confidence Sequences</h1>
    <p class="lead" style="font-size:21px;margin-top:12px;color:var(--mute)">Anytime-Valid Leaderboards</p>
    <p class="authors"><span>Hamed Khosravi</span> · <span>Prof. Xiaoming Huo</span></p>
