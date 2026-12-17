@@ -1,7 +1,7 @@
 # Rank Confidence Sequences: project page
 
 The project page of *Rank Confidence Sequences: Anytime-Valid Leaderboards* by Hamed Khosravi and Xiaoming Huo (Georgia Institute of Technology), accepted to ICLR 2027 ([arXiv](https://arxiv.org/abs/2609.32211), [OpenReview](https://openreview.net/forum?id=i4dRfFQJdM)), live at https://hamedkhosravi99.github.io/rank-confidence-sequences/.
-The Python package is on PyPI (`pip install rank-confidence-sequences`), with its source in [rank-confidence-sequences-supplement](https://github.com/HamedKhosravi99/rank-confidence-sequences-supplement).
+The Python package is on PyPI (`pip install rank-confidence-sequences`), with its source in [rank-confidence-sequences-supplement](https://github.com/HamedKhosravi99/rank-confidence-sequences-supplement). `notebooks/quickstart.ipynb` installs it from PyPI and runs in [Colab](https://colab.research.google.com/github/HamedKhosravi99/rank-confidence-sequences/blob/main/notebooks/quickstart.ipynb).
 
 The page is static, and everything is computed in the browser:
 
