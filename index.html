@@ -12,7 +12,8 @@
 <meta name="citation_author" content="Huo, Xiaoming">
 <meta name="citation_author_institution" content="Georgia Institute of Technology">
 <meta name="citation_publication_date" content="2026">
-<meta name="citation_pdf_url" content="https://openreview.net/pdf?id=i4dRfFQJdM">
+<meta name="citation_pdf_url" content="https://arxiv.org/pdf/2609.32211">
+<meta name="citation_arxiv_id" content="2609.32211">
 <meta name="citation_keywords" content="anytime-valid inference; leaderboards; model ranking; LLM evaluation; confidence sequences">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "ScholarlyArticle", "url": "https://hamedkhosravi99.github.io/rank-confidence-sequences/", "headline": "Rank Confidence Sequences: Anytime-Valid Leaderboards", "author": [{"@type": "Person", "name": "Hamed Khosravi", "affiliation": {"@type": "Organization", "name": "Georgia Institute of Technology"}}, {"@type": "Person", "name": "Xiaoming Huo", "affiliation": {"@type": "Organization", "name": "Georgia Institute of Technology"}}], "datePublished": "2026", "keywords": ["anytime-valid inference", "leaderboards", "model ranking", "LLM evaluation", "confidence sequences", "multiple comparisons"], "abstract": "Rank confidence sequences give every model a set of ranks that contains its true rank, for all models at once and at every look, with probability at least 1 - alpha, in finite samples."}</script>
 <meta property="og:title" content="Rank Confidence Sequences: Anytime-Valid Leaderboards">
@@ -80,7 +81,7 @@ nav .scroll a:hover{color:var(--res)}
 .logo img{display:block;width:clamp(200px,22vw,260px);height:auto}
 .venuebar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;margin:0 0 14px}
 .venuebar .iclr img{display:block;height:36px;width:auto;background:#fff;border-radius:8px;padding:3px 7px}
-.venue{display:inline-block;margin:0;padding:3px 12px;border:1.5px solid var(--res);border-radius:999px;color:var(--res);font-weight:700;font-size:15px}
+.venue{display:inline-block;margin:0;padding:3px 12px;border:1.5px solid var(--res);border-radius:999px;color:var(--res);font-weight:700;font-size:15px;text-decoration:none}
 .claim{font-size:19px;line-height:1.5;margin:0 0 24px;max-width:30em}
 .claim em{font-style:normal;color:var(--res);font-weight:700}
 .race{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 16px 14px}
@@ -360,7 +361,7 @@ nav .scroll a[aria-current=true]{color:var(--res)}
  <div class="wrap hero">
   <div>
    <a class="logo" href="https://www.gatech.edu"><img src="img/gt-logo.svg" alt="Georgia Institute of Technology" width="720" height="162"></a>
-   <div class="venuebar"><a class="iclr" href="https://iclr.cc/"><img src="img/iclr-logo.svg" alt="ICLR" width="282" height="84"></a><span class="venue">Accepted to ICLR 2027</span></div>
+   <div class="venuebar"><a class="iclr" href="https://iclr.cc/"><img src="img/iclr-logo.svg" alt="ICLR" width="282" height="84"></a><a class="venue" href="https://openreview.net/forum?id=i4dRfFQJdM">Accepted to ICLR 2027</a></div>
    <h1>Rank Confidence Sequences</h1>
    <p class="lead" style="font-size:21px;margin-top:12px;color:var(--mute)">Anytime-Valid Leaderboards</p>
    <p class="authors"><span>Hamed Khosravi</span> · <span>Prof. Xiaoming Huo</span></p>
@@ -370,7 +371,7 @@ nav .scroll a[aria-current=true]{color:var(--res)}
    <p class="claim">For every model, a set of ranks that contains its true rank. This holds <em>for all models at once and at every look</em>, with probability at least 1&nbsp;−&nbsp;α, in finite samples. Watch the leaderboard as often as you like, and stop each model's evaluation once its question is answered.</p>
    <div class="row">
     <a class="btn solid" href="#tool">Try it on your leaderboard</a>
-    <a class="btn" href="https://openreview.net/forum?id=i4dRfFQJdM">Paper</a>
+    <a class="btn" href="https://arxiv.org/abs/2609.32211">Paper</a>
     <a class="btn" href="https://github.com/HamedKhosravi99/rank-confidence-sequences-supplement">Code</a>
     <a class="btn" href="#cite">BibTeX</a>
     <a class="btn" href="#film">Watch the film</a>
@@ -727,11 +728,13 @@ rcs lm_eval_output/ --metric acc_norm --task gsm8k</pre></div>
  <div class="wrap">
   <p class="tag">Cite</p>
   <h2>How to cite</h2>
-  <div class="code" style="max-width:820px;margin-top:16px"><button class="btn" data-copy="apa">Copy</button><pre id="apa" style="white-space:pre-wrap">Khosravi, H., &amp; Huo, X. (2026). Rank confidence sequences: Anytime-valid leaderboards.</pre></div>
-  <div class="code" style="max-width:820px;margin-top:12px"><button class="btn" data-copy="bib">Copy</button><pre id="bib">@misc{khosravi2026rank,
-  title  = {Rank Confidence Sequences: Anytime-Valid Leaderboards},
-  author = {Khosravi, Hamed and Huo, Xiaoming},
-  year   = {2026}
+  <div class="code" style="max-width:820px;margin-top:16px"><button class="btn" data-copy="apa">Copy</button><pre id="apa" style="white-space:pre-wrap">Khosravi, H., &amp; Huo, X. (2026). Rank confidence sequences: Anytime-valid leaderboards. arXiv preprint arXiv:2609.32211.</pre></div>
+  <div class="code" style="max-width:820px;margin-top:12px"><button class="btn" data-copy="bib">Copy</button><pre id="bib">@article{khosravi2026rank,
+  title   = {Rank Confidence Sequences: Anytime-Valid Leaderboards},
+  author  = {Khosravi, Hamed and Huo, Xiaoming},
+  journal = {arXiv preprint arXiv:2609.32211},
+  year    = {2026},
+  url     = {https://arxiv.org/abs/2609.32211}
 }</pre></div>
   <p class="note">A QR code to this page, for posters and slides: <a href="media/qr.svg">SVG</a> · <a href="media/qr.png">PNG</a>.</p>
  </div>
@@ -739,7 +742,7 @@ rcs lm_eval_output/ --metric acc_norm --task gsm8k</pre></div>
 
 <footer class="band">
  <div class="wrap">
-  <p class="row" style="gap:6px 18px"><a href="#top">Top</a><a href="#tool">Try it</a><a href="https://openreview.net/forum?id=i4dRfFQJdM">Paper</a><a href="https://github.com/HamedKhosravi99/rank-confidence-sequences-supplement">Code</a><a href="#cite">Cite</a><a href="media/leaderboard.mp4">Video (MP4)</a><a href="media/leaderboard.gif">Animation (GIF)</a></p>
+  <p class="row" style="gap:6px 18px"><a href="#top">Top</a><a href="#tool">Try it</a><a href="https://arxiv.org/abs/2609.32211">Paper</a><a href="https://github.com/HamedKhosravi99/rank-confidence-sequences-supplement">Code</a><a href="#cite">Cite</a><a href="media/leaderboard.mp4">Video (MP4)</a><a href="media/leaderboard.gif">Animation (GIF)</a></p>
   <p>Hamed Khosravi and Xiaoming Huo, H. Milton Stewart School of Industrial and Systems Engineering, Georgia Institute of Technology.</p>
   <p>Leaderboard data: per-item results of the Open LLM Leaderboard (January 2024 snapshot) as released by <a href="https://github.com/felipemaiapolo/tinyBenchmarks">tinyBenchmarks</a> (Maia Polo et al., ICML 2024). Gallery data: per-question results of <a href="https://crfm.stanford.edu/helm/capabilities/latest/">HELM Capabilities</a> (Stanford CRFM, release v1.15.0). Code and result files: <a href="https://github.com/HamedKhosravi99/rank-confidence-sequences-supplement">GitHub</a>.</p>
  </div>

@@ -1,6 +1,6 @@
 # Rank Confidence Sequences: project page
 
-The project page of *Rank Confidence Sequences: Anytime-Valid Leaderboards* by Hamed Khosravi and Xiaoming Huo (Georgia Institute of Technology), accepted to ICLR 2027 ([OpenReview](https://openreview.net/forum?id=i4dRfFQJdM)), live at https://hamedkhosravi99.github.io/rank-confidence-sequences/.
+The project page of *Rank Confidence Sequences: Anytime-Valid Leaderboards* by Hamed Khosravi and Xiaoming Huo (Georgia Institute of Technology), accepted to ICLR 2027 ([arXiv](https://arxiv.org/abs/2609.32211), [OpenReview](https://openreview.net/forum?id=i4dRfFQJdM)), live at https://hamedkhosravi99.github.io/rank-confidence-sequences/.
 The Python package is on PyPI (`pip install rank-confidence-sequences`), with its source in [rank-confidence-sequences-supplement](https://github.com/HamedKhosravi99/rank-confidence-sequences-supplement).
 
 The page is static, and everything is computed in the browser:
@@ -48,13 +48,15 @@ GitHub Pages serves the `main` branch of this repository as it is (`.nojekyll` t
 
 ## Citation
 
-Khosravi, H., & Huo, X. (2026). Rank confidence sequences: Anytime-valid leaderboards.
+Khosravi, H., & Huo, X. (2026). Rank confidence sequences: Anytime-valid leaderboards. arXiv preprint arXiv:2609.32211.
 
 ```bibtex
-@misc{khosravi2026rank,
-  title  = {Rank Confidence Sequences: Anytime-Valid Leaderboards},
-  author = {Khosravi, Hamed and Huo, Xiaoming},
-  year   = {2026}
+@article{khosravi2026rank,
+  title   = {Rank Confidence Sequences: Anytime-Valid Leaderboards},
+  author  = {Khosravi, Hamed and Huo, Xiaoming},
+  journal = {arXiv preprint arXiv:2609.32211},
+  year    = {2026},
+  url     = {https://arxiv.org/abs/2609.32211}
 }
 ```
 

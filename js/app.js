@@ -824,7 +824,7 @@ function figSVG() {
     g += `<rect x="${x0 + (L - 1) * (x1 - x0) / M}" y="${y + 5}" width="${(Uu - L + 1) * (x1 - x0) / M}" height="10" rx="2" fill="#1f5fd6"/>`;
     g += `<text x="${x1 + 10}" y="${y + 14}" font-size="12" fill="#111827">${L === Uu ? L : L + '–' + Uu}</text>`;
   });
-  g += `<text x="16" y="${H - 12}" font-size="11" fill="#6b7280">Khosravi and Huo (2026), Rank Confidence Sequences: Anytime-Valid Leaderboards.</text></svg>`;
+  g += `<text x="16" y="${H - 12}" font-size="11" fill="#6b7280">Khosravi and Huo (2026), Rank Confidence Sequences: Anytime-Valid Leaderboards, arXiv:2609.32211.</text></svg>`;
   return g;
 }
 async function svgToPng(svg, scale = 2) {
@@ -847,7 +847,7 @@ function methodsText() {
   const stop = s.retire ? ` Each model's evaluation stopped once its top-${s.k} status was certified, which used ${pct(f.evals / (M * N), 1)} of a full evaluation.` : '';
   const meth = { exact: 'the exact closed test over orderings', pooling: 'transitivity pooling', bonferroni: 'e-Bonferroni' }[run.kind];
   const bet = s.bet === 'mixture' ? 'a mixture of five fixed bets' : 'a fixed bet of 0.25';
-  return `We rank the ${M} models with rank confidence sequences [1] at error level α = ${s.alpha}. We replayed the per-item scores of ${fmt(N)} items ${order} and updated the report ${look}. ${setting}${stop} The evidence for each pair of models used ${bet}, and certified comparisons were computed by ${meth}. With probability at least ${+(1 - s.alpha).toFixed(3)}, every reported comparison, rank interval and tier holds for all models at once and at every look. After ${fmt(f.t)} items, ${fmt(f.nCert)} of ${fmt(pairs)} pairwise comparisons were certified and the models formed ${nt} certified tier${nt === 1 ? '' : 's'}.\n\n[1] H. Khosravi and X. Huo. Rank Confidence Sequences: Anytime-Valid Leaderboards. 2026.`;
+  return `We rank the ${M} models with rank confidence sequences [1] at error level α = ${s.alpha}. We replayed the per-item scores of ${fmt(N)} items ${order} and updated the report ${look}. ${setting}${stop} The evidence for each pair of models used ${bet}, and certified comparisons were computed by ${meth}. With probability at least ${+(1 - s.alpha).toFixed(3)}, every reported comparison, rank interval and tier holds for all models at once and at every look. After ${fmt(f.t)} items, ${fmt(f.nCert)} of ${fmt(pairs)} pairwise comparisons were certified and the models formed ${nt} certified tier${nt === 1 ? '' : 's'}.\n\n[1] H. Khosravi and X. Huo. Rank Confidence Sequences: Anytime-Valid Leaderboards. arXiv preprint arXiv:2609.32211, 2026.`;
 }
 $('#uCopyText').addEventListener('click', () => T.run && copy(methodsText(), $('#tCopyMsg')));
 // a shields-style badge with one model's certified rank
