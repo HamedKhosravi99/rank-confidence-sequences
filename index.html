@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rank confidence sequences</title>
+<meta name="claude:search" content="Project page for the paper Rank Confidence Sequences: Anytime-Valid Leaderboards. It shows a live leaderboard of twenty LLMs on MMLU whose certified rank bands narrow as items are evaluated, a side-by-side run in which fixed-sample intervals make false claims, a three-model explainer with the formulas, a gallery of certified rankings for 68 current LLMs from HELM, a short film, an FAQ, and a tool that certifies ranks, top-k sets and tiers from an uploaded table or evaluation logs in the browser. Clean white page with one blue for results and red for false claims.">
+<meta name="description" content="Rank confidence sequences give every model a set of ranks that contains its true rank, for all models at once and at every look. Try it on your own leaderboard in the browser.">
+<meta name="citation_title" content="Rank Confidence Sequences: Anytime-Valid Leaderboards">
+<meta name="citation_author" content="Khosravi, Hamed">
+<meta name="citation_author_institution" content="Georgia Institute of Technology">
+<meta name="citation_author" content="Huo, Xiaoming">
+<meta name="citation_author_institution" content="Georgia Institute of Technology">
+<meta name="citation_publication_date" content="2026">
+<meta name="citation_keywords" content="anytime-valid inference; leaderboards; model ranking; LLM evaluation; confidence sequences">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "ScholarlyArticle", "url": "https://hamedkhosravi99.github.io/rank-confidence-sequences/", "headline": "Rank Confidence Sequences: Anytime-Valid Leaderboards", "author": [{"@type": "Person", "name": "Hamed Khosravi", "affiliation": {"@type": "Organization", "name": "Georgia Institute of Technology"}}, {"@type": "Person", "name": "Xiaoming Huo", "affiliation": {"@type": "Organization", "name": "Georgia Institute of Technology"}}], "datePublished": "2026", "keywords": ["anytime-valid inference", "leaderboards", "model ranking", "LLM evaluation", "confidence sequences", "multiple comparisons"], "abstract": "Rank confidence sequences give every model a set of ranks that contains its true rank, for all models at once and at every look, with probability at least 1 - alpha, in finite samples."}</script>
+<meta property="og:title" content="Rank Confidence Sequences: Anytime-Valid Leaderboards">
+<meta property="og:description" content="A set of ranks for every model that contains its true rank, for all models at once and at every look. Try it on your own leaderboard in the browser.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://hamedkhosravi99.github.io/rank-confidence-sequences/">
+<meta property="og:image" content="https://hamedkhosravi99.github.io/rank-confidence-sequences/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://hamedkhosravi99.github.io/rank-confidence-sequences/og.png">
+<link rel="canonical" href="https://hamedkhosravi99.github.io/rank-confidence-sequences/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231f5fd6'/%3E%3Crect x='6' y='9' width='20' height='4' rx='2' fill='%23fff'/%3E%3Crect x='12' y='15' width='14' height='4' rx='2' fill='%23fff' opacity='.75'/%3E%3Crect x='17' y='21' width='9' height='4' rx='2' fill='%23fff' opacity='.5'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Mono&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#0f1115);--panel:light-dark(#f6f7f9,#161a21);--ink:light-dark(#111827,#e6e8eb);
+ --mute:light-dark(#4b5563,#9aa3af);--line:light-dark(#e5e7eb,#262c36);
+ --res:light-dark(#1f5fd6,#6b9bff);--res-soft:light-dark(#dbe6fb,#1c2c4d);
+ --base:light-dark(#9ca3af,#6b7280);--base2:light-dark(#6b7280,#9aa3af);--bad:light-dark(#d6453d,#f06b62);
+ --soft:light-dark(#eef1f5,#1d222b);--soft2:light-dark(#dfe4ec,#29303c);--on-res:light-dark(#ffffff,#0b0f17)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-padding-top:64px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.08;margin:0}
+h1{font-size:clamp(36px,5.2vw,54px);font-weight:800;letter-spacing:-.01em}
+h2{font-size:clamp(27px,3.4vw,40px);font-weight:800;max-width:22em}
+h3{font-size:19px;font-weight:700;line-height:1.25}
+p{margin:.6em 0}
+a{color:inherit}
+code,pre,.mono{font-family:"Red Hat Mono",ui-monospace,monospace;font-size:14px}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
+.band{padding-block:clamp(36px,5vw,72px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.lead{font-size:18px;max-width:42em;color:var(--mute)}
+.alt{background:var(--panel)}
+button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--res);outline-offset:2px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);text-decoration:none;font-weight:700;font-size:15.5px}
+.btn:hover{border-color:var(--ink)}
+.btn.solid{background:var(--res);border-color:var(--res);color:var(--on-res)}
+.btn.small{min-height:40px;padding:0 14px;font-size:14.5px}
+.btn:disabled{opacity:.6;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:18px;min-height:56px;padding:0 max(5vw,16px)}
+nav .scroll{display:flex;gap:4px;margin-left:auto}
+nav .scroll a{flex:none;text-decoration:none;padding:10px 10px;color:var(--mute);font-weight:500;font-size:15px;white-space:nowrap}
+nav .scroll a:hover{color:var(--res)}
+@media(max-width:720px){.brand{display:none}nav .scroll{margin-left:0}}
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(24px,4vw,56px);align-items:start}
+@media(max-width:980px){.hero{grid-template-columns:minmax(0,1fr)}}
+.authors{margin:18px 0 4px;font-size:17px}
+.authors span{white-space:nowrap}
+.aff{color:var(--mute);margin:0 0 22px}
+.emails{margin:0 0 4px;font-size:15px;color:var(--mute)}
+.emails a{color:var(--mute);text-decoration:none;white-space:nowrap}
+.emails a:hover{color:var(--res);text-decoration:underline}
+.logo{display:inline-block;margin:0 0 22px}
+.logo img{display:block;width:clamp(200px,22vw,260px);height:auto}
+.claim{font-size:19px;line-height:1.5;margin:0 0 24px;max-width:30em}
+.claim em{font-style:normal;color:var(--res);font-weight:700}
+.race{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 16px 14px}
+.race h3{font-size:16px}
+.race .sub{color:var(--mute);font-size:14px;margin:2px 0 10px}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13.5px;color:var(--mute);margin-bottom:8px}
+.key i{display:inline-block;vertical-align:-2px;margin-right:6px}
+.kb{width:22px;height:12px;background:var(--res);border-radius:3px}
+.kd{width:9px;height:9px;border-radius:50%;background:var(--base)}
+.kr{width:12px;height:12px;border-radius:50%;border:2px solid var(--ink)}
+.axis,.hrow{display:grid;grid-template-columns:minmax(0,11.5em) 3.2em minmax(0,1fr);gap:8px;align-items:center}
+.axis{font-size:12.5px;color:var(--mute);height:18px}
+.axis .ticks{position:relative;height:18px}
+.axis .ticks span{position:absolute;transform:translateX(-50%)}
+.hrow{height:21px;font-size:13.5px}
+.hname{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hacc{text-align:right;color:var(--mute);font-variant-numeric:tabular-nums}
+.track{position:relative;height:15px;border-radius:3px;background:repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px calc(100%/var(--m)))}
+.track .bd{position:absolute;top:1px;bottom:1px;background:var(--res-soft);border:1.5px solid var(--res);border-radius:4px;transition:left .28s,width .28s}
+.hrow.exact .bd{background:var(--res)}
+.track .rg,.track .dt{position:absolute;top:50%;transform:translate(-50%,-50%);border-radius:50%;transition:left .28s}
+.track .rg{width:11px;height:11px;border:2px solid var(--ink);background:var(--panel)}
+.track .dt{width:7px;height:7px;background:var(--base2)}
+.ctrl{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:12px}
+.ctrl input[type=range]{flex:1 1 180px;accent-color:var(--res);height:44px}
+.counts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+.counts div{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.counts b{display:block;font-family:"Red Hat Display";font-size:21px;font-variant-numeric:tabular-nums}
+.counts span{font-size:12.5px;color:var(--mute);line-height:1.25;display:block}
+@media(max-width:560px){.counts{grid-template-columns:repeat(2,minmax(0,1fr))}.axis,.hrow{grid-template-columns:minmax(0,7.5em) 2.8em minmax(0,1fr)}}
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,3vw,40px);border-top:1px solid var(--line);padding-top:clamp(28px,4vw,48px)}
+@media(max-width:820px){.stats{grid-template-columns:minmax(0,1fr)}}
+.stat b{display:block;font-family:"Red Hat Display";font-weight:800;font-size:clamp(40px,5vw,58px);line-height:1;color:var(--res);letter-spacing:-.01em}
+.stat b small{font-size:.5em;color:var(--mute);font-weight:700}
+.stat b .bad{color:var(--bad)}
+.stat p{margin:.5em 0 0;color:var(--mute)}
+/* two-column sections */
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,44px);margin-top:26px}
+@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:18px}
+.seg{display:inline-flex;flex-wrap:wrap;border:1.5px solid var(--line);border-radius:999px;padding:3px;gap:2px}
+.seg button{border:0;background:transparent;border-radius:999px;min-height:38px;padding:0 14px;font-size:14.5px;font-weight:500;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+svg text{font-family:"Red Hat Text",system-ui,sans-serif}
+.chart{width:100%;display:block}
+.note{font-size:14px;color:var(--mute)}
+/* waffles */
+.waf{margin-top:14px}
+.waf h4{margin:0 0 6px;font-size:15px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.waf h4 span{font-variant-numeric:tabular-nums;color:var(--mute);font-weight:500}
+.waf .g{display:grid;grid-template-columns:repeat(40,minmax(0,1fr));gap:2px}
+.waf .g i{aspect-ratio:1;border-radius:2px;background:var(--soft)}
+.waf .g i.ok{background:var(--soft2)}
+.waf .g i.bad{background:var(--bad)}
+.waf.ours h4{color:var(--res)}
+/* explainer */
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:22px}
+@media(max-width:900px){.steps{grid-template-columns:minmax(0,1fr)}}
+.steps .card h3{margin-bottom:4px}
+.steps .card>p{color:var(--mute);font-size:15px;margin:0 0 12px}
+.meter{display:grid;grid-template-columns:5.2em minmax(0,1fr) 4.2em;gap:8px;align-items:center;font-size:14px;height:26px}
+.meter .bar{position:relative;height:10px;background:var(--soft);border-radius:5px}
+.meter .bar i{position:absolute;left:0;top:0;bottom:0;background:var(--base);border-radius:5px}
+.meter .bar s{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink)}
+.meter.hit .bar i{background:var(--res)}
+.meter span:last-child{text-align:right;font-variant-numeric:tabular-nums;color:var(--mute)}
+.orders{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.ord{border:1px solid var(--line);border-radius:8px;padding:5px 8px;font-size:14px;position:relative;overflow:hidden}
+.ord b{font-weight:700;position:relative}
+.ord i{position:absolute;left:0;bottom:0;height:3px;background:var(--res)}
+.ord.dead{color:var(--mute);background:var(--panel)}
+.ord.dead b{text-decoration:line-through;text-decoration-thickness:2px}
+.ord.dead i{background:var(--base);width:100%!important}
+.ord.true{border-color:var(--ink)}
+.rep li{margin:2px 0}
+.rep ul{padding-left:1.1em;margin:6px 0}
+.sl{display:grid;grid-template-columns:5.5em minmax(0,1fr) 3em;gap:10px;align-items:center;font-size:15px}
+.sl input{accent-color:var(--res);height:44px}
+.xctrl{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:center;margin-top:18px}
+.xctrl .sliders{flex:1 1 320px}
+.big{font-family:"Red Hat Display";font-size:26px;font-weight:800;font-variant-numeric:tabular-nums}
+/* tool */
+.tool{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:22px;margin-top:26px;align-items:start}
+@media(max-width:980px){.tool{grid-template-columns:minmax(0,1fr)}}
+.form label,.form .lab{display:block;font-weight:700;font-size:14.5px;margin:14px 0 6px}
+.form label:first-child{margin-top:0}
+.form select,.form input[type=number],.form textarea{width:100%;min-height:44px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);padding:8px 10px}
+.form textarea{min-height:110px;font-family:"Red Hat Mono",monospace;font-size:13.5px}
+.form .chk{display:flex;gap:10px;align-items:flex-start;font-weight:500;font-size:15px;margin:10px 0}
+.form .chk input{width:20px;height:20px;margin-top:3px;accent-color:var(--res);flex:none}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:14px;text-align:center;font-size:14.5px;color:var(--mute)}
+.drop.on{border-color:var(--res);color:var(--ink);background:var(--res-soft)}
+.drop input{display:block;margin:8px auto 0;max-width:100%;font-size:14px}
+.err{color:var(--bad);font-weight:700;font-size:14.5px}
+.prog{height:6px;background:var(--soft);border-radius:3px;overflow:hidden;margin-top:12px}
+.prog i{display:block;height:100%;width:0;background:var(--res)}
+.out h3.find{font-size:clamp(21px,2.4vw,27px);margin-bottom:10px}
+.chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:14px 0}
+.chips div{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.chips b{display:block;font-family:"Red Hat Display";font-size:23px;font-variant-numeric:tabular-nums}
+.chips span{font-size:13px;color:var(--mute);line-height:1.3;display:block}
+.scrub{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.scrub input{flex:1 1 220px;accent-color:var(--res);height:44px}
+.scrub output{font-variant-numeric:tabular-nums;font-size:14.5px;color:var(--mute)}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th{text-align:left;font-weight:700;color:var(--mute);font-size:13px;border-bottom:1.5px solid var(--line);padding:6px 8px}
+td{padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+td.num{font-variant-numeric:tabular-nums;text-align:right}
+td.pos{color:var(--mute);width:2.5em}
+td.nm{max-width:18em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tier{display:inline-block;min-width:2.2em;text-align:center;border-radius:6px;padding:1px 6px;font-weight:700;font-size:13px}
+.t0{background:var(--soft)}.t1{background:var(--soft2)}
+.rb{position:relative;height:12px;min-width:120px;background:var(--soft);border-radius:3px}
+.rb i{position:absolute;top:0;bottom:0;background:var(--res);border-radius:3px}
+.st{font-size:13px;font-weight:700;border-radius:6px;padding:2px 7px;white-space:nowrap}
+.st.in{background:var(--res);color:var(--on-res)}.st.out{background:var(--soft);color:var(--mute)}.st.open{border:1.5px solid var(--res);color:var(--res)}
+.tablebox{max-height:560px;overflow:auto;border:1px solid var(--line);border-radius:12px;margin-top:12px;background:var(--bg)}
+.tablebox thead th{position:sticky;top:0;background:var(--bg)}
+.panes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:16px}
+@media(max-width:760px){.panes{grid-template-columns:minmax(0,1fr)}}
+.copyrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+/* results */
+.bars .r{display:grid;grid-template-columns:8.5em minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.bars .r.h{font-size:13px;color:var(--mute);font-weight:700;border-bottom:1.5px solid var(--line)}
+.pair{display:grid;gap:3px}
+.pb{display:grid;grid-template-columns:minmax(0,1fr) 3.6em;gap:8px;align-items:center;font-size:13.5px}
+.pb .bar{height:12px;background:var(--soft);border-radius:3px;position:relative}
+.pb .bar i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:var(--base)}
+.pb.half .bar i{background:var(--res)}
+.pb span{text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:620px){.bars .r{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.bars .r>b{grid-column:1/-1}.bars .r.h>span:first-child{display:none}}
+.cost .r{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 3.4em;gap:12px;align-items:center;margin:10px 0;font-size:15px}
+.cost .bar{height:22px;background:var(--soft);border-radius:4px;position:relative}
+.cost .bar i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--base)}
+.cost .r.us .bar i{background:var(--res)}
+.cost .r b{text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:560px){.cost .r{grid-template-columns:minmax(0,1fr) 3.4em}.cost .r>span{grid-column:1/-1}}
+.rng .r{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr);gap:12px;align-items:center;margin:8px 0;font-size:14.5px}
+.rng .ax{position:relative;height:24px;background:var(--soft);border-radius:4px}
+.rng .ax i{position:absolute;top:4px;bottom:4px;border-radius:3px;background:var(--base);min-width:4px}
+.rng .r.us .ax i{background:var(--res)}
+.rng .ax s{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink);opacity:.6}
+.rng .ax em{position:absolute;top:50%;transform:translateY(-50%);font-style:normal;font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap;margin-left:6px;padding:0 4px;background:var(--soft);border-radius:3px}
+@media(max-width:560px){.rng .r{grid-template-columns:minmax(0,1fr)}}
+.code{display:flex;gap:10px;align-items:flex-start;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px 14px 14px 18px;margin:12px 0}
+.alt .code{background:var(--bg)}
+.code pre{margin:0;line-height:1.55;flex:1;min-width:0;padding:2px 0 6px}
+.code .btn{flex:none;order:2;min-height:36px;font-size:13.5px}
+footer{font-size:14.5px;color:var(--mute);background:var(--panel);border-top:1px solid var(--line)}
+.brand{font-family:"Red Hat Display";font-weight:700;font-size:17px;white-space:nowrap;text-decoration:none}
+nav .scroll a[aria-current=true]{color:var(--res)}
+.tag{color:var(--res);font-weight:700;font-size:15.5px;margin:0 0 10px}
+.kpis{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:14px 16px;align-items:baseline;margin-top:30px;padding-top:22px;border-top:1px solid var(--line)}
+.kpis div{display:contents}
+.kpis b{font-family:"Red Hat Display";font-weight:800;font-size:clamp(24px,2.6vw,30px);line-height:1;color:var(--res);white-space:nowrap}
+.kpis b small{font-size:.55em;color:var(--mute)}
+.kpis b .bad{color:var(--bad)}
+.kpis div>span{color:var(--mute);font-size:15px;line-height:1.45}
+@media(max-width:480px){.kpis{grid-template-columns:minmax(0,1fr);gap:2px}.kpis div>span{margin-bottom:12px}}
+.after{max-width:46em;color:var(--mute);margin-top:20px}
+.uses{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:18px}
+@media(max-width:820px){.uses{grid-template-columns:minmax(0,1fr)}}
+.uses b{display:block;font-size:15.5px;color:var(--res)}
+.uses span{color:var(--mute);font-size:14.5px}
+.gcards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:22px 0 16px}
+@media(max-width:900px){.gcards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.gcard{display:grid;gap:2px;text-align:left;background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;min-height:44px}
+.gcard[aria-pressed=true]{border-color:var(--res);box-shadow:inset 0 0 0 1px var(--res)}
+.gcard b{font-size:15.5px}
+.gcard .gn{font-family:"Red Hat Display";font-weight:800;font-size:34px;line-height:1.05;color:var(--res)}
+.gcard .gl{font-size:14px;font-weight:700}
+.gcard .gs{font-size:13px;color:var(--mute)}
+.gfind{font-size:17px;margin:6px 0 10px}
+.gbest{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:14px}
+.chip{background:var(--res-soft);border-radius:999px;padding:3px 10px;font-size:13.5px;font-weight:500}
+.chip small{color:var(--mute);font-size:12.5px;margin-left:2px}
+.glist{min-width:0}
+.grow{display:grid;grid-template-columns:4em minmax(0,17em) 3.2em minmax(140px,1fr);gap:10px;align-items:center;height:24px;font-size:13.5px}
+.grow.gh{font-size:12.5px;color:var(--mute);height:20px}
+.grow .ticks{position:relative;height:18px}
+.grow .ticks span{position:absolute;transform:translateX(-50%)}
+.grow.top .nm{font-weight:700}
+.grow .num{text-align:right;font-variant-numeric:tabular-nums}
+.grow .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.grow .track .bd{transition:none}
+@media(max-width:600px){.grow{grid-template-columns:3.4em minmax(0,1fr) 2.8em minmax(90px,1fr);gap:6px}}
+.faq details{border-bottom:1px solid var(--line);padding:4px 0;max-width:52em}
+.faq details:first-of-type{margin-top:18px;border-top:1px solid var(--line)}
+.faq summary{cursor:pointer;font-weight:700;font-size:17px;padding:12px 0;min-height:44px}
+.faq details p{margin:0 0 14px;color:var(--mute)}
+.pts{list-style:none;padding:0;margin:24px 0 8px;max-width:64em}
+.pts>li{display:grid;grid-template-columns:13em minmax(0,1fr);gap:20px;padding:14px 0;border-top:1px solid var(--line)}
+.pts>li:last-child{border-bottom:1px solid var(--line)}
+.pts>li>b{color:var(--res);font-size:16.5px}
+.pts p{margin:0}
+.pts ul{margin:0;padding-left:1.1em}
+.pts ul li{margin:0 0 4px}
+.pts ul li::marker{color:var(--res)}
+@media(max-width:720px){.pts>li{grid-template-columns:minmax(0,1fr);gap:4px}}
+.keys{margin:6px 0 0;font-size:13px}
+.use{margin-top:16px}
+.use h3{margin-bottom:10px}
+.upane{margin-top:12px}
+.upane label{display:block;font-weight:700;font-size:14.5px;margin:0 0 6px}
+.upane .chk{display:flex;gap:10px;align-items:center;font-weight:500}
+.upane .chk input{width:20px;height:20px;accent-color:var(--res)}
+.upane select,.upane input[type=text],.upane textarea{width:100%;min-height:44px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);padding:8px 10px}
+.upane textarea{font-size:15px;line-height:1.5}
+.figbox{border:1px solid var(--line);border-radius:10px;background:#fff;padding:8px;max-height:740px;overflow:auto}
+.figbox svg{display:block;max-width:100%;height:auto}
+.badgeview{margin:14px 0 4px;min-height:24px}
+.ask{font-family:"Red Hat Display",system-ui,sans-serif;font-weight:700;font-size:clamp(20px,2vw,23px);line-height:1.3;margin:0 0 12px;max-width:26em}
+.fold{margin:18px 0 0;border-top:1px solid var(--line);padding:2px 0}
+.fold+.kpis{margin-top:4px}
+.fold summary{cursor:pointer;font-weight:700;min-height:40px;display:flex;align-items:center}
+.fold p{font-size:15.5px;color:var(--mute);margin:4px 0 12px}
+.filmband{padding-top:0}
+.filmframe{max-width:960px;margin:0 auto;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#000;aspect-ratio:16/9}
+.filmframe video{display:block;width:100%;height:100%}
+.speed{min-height:40px;border:1.5px solid var(--line);border-radius:999px;background:var(--bg);padding:0 10px;font-size:14.5px}
+.duel{margin:20px 0 6px}
+.duelgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media(max-width:820px){.duelgrid{grid-template-columns:minmax(0,1fr)}}
+.dpanel{border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;transition:border-color .2s,box-shadow .2s}
+.dpanel h4{margin:0;font-size:15px}
+.dpanel.alarm{border-color:var(--bad);box-shadow:0 0 0 3px color-mix(in oklab,var(--bad) 18%,transparent)}
+.dstat{margin:4px 0 8px;font-size:14px;color:var(--mute);min-height:1.4em}
+.dpanel.alarm .dstat{color:var(--bad);font-weight:700}
+.daxis{display:grid;grid-template-columns:5.5em minmax(0,1fr);font-size:12px;color:var(--mute)}
+.daxis .ticks{position:relative;height:16px}
+.daxis .ticks span{position:absolute;transform:translateX(-50%)}
+.drow{display:grid;grid-template-columns:5.5em minmax(0,1fr);align-items:center;height:26px;font-size:14px}
+.drow .track{height:16px}
+.track .bd.bad{background:color-mix(in oklab,var(--bad) 22%,transparent);border-color:var(--bad)}
+.subh{margin:34px 0 12px;font-size:21px}
+.formulas{display:grid;gap:12px}
+.fx{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--bg)}
+.fx b{font-size:15.5px}
+.fx .texrow{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;column-gap:44px}
+.fx .tex{overflow-x:auto;overflow-y:hidden;padding:4px 0;font-size:17px;max-width:100%}
+@media(max-width:560px){.fx .tex{font-size:14px}}
+@media(max-width:420px){.fx .tex{font-size:12.5px}}
+.fx p{margin:4px 0 0;color:var(--mute);font-size:15px}
+.tex-i .katex{font-size:1em}
+.contribs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media(max-width:1000px){.contribs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.contribs{grid-template-columns:minmax(0,1fr)}}
+.contrib{border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;background:var(--bg)}
+.contrib h4{margin:0;font-size:16px;line-height:1.3}
+.contrib p{margin:0;color:var(--mute);font-size:15px;flex:1}
+.contrib .cite{font-size:13px;color:var(--res);font-weight:700}
+.gfilter{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:0 0 12px}
+.gfilter input{flex:0 1 240px;min-height:40px;border:1.5px solid var(--line);border-radius:999px;background:var(--bg);padding:0 14px}
+.gorgs{display:flex;flex-wrap:wrap;gap:6px}
+.gorgs button{min-height:34px;border:1.5px solid var(--line);border-radius:999px;background:var(--bg);padding:0 10px;font-size:13.5px;display:inline-flex;align-items:center;gap:6px}
+.gorgs button[aria-pressed=true]{border-color:var(--ink);font-weight:700}
+.odot{display:inline-block;width:10px;height:10px;border-radius:50%;flex:none;box-shadow:0 0 0 1px color-mix(in oklab,var(--ink) 25%,transparent)}
+.grow .nm .odot{margin-right:6px;vertical-align:0}
+.takeaways{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;margin-top:22px}
+@media(max-width:760px){.takeaways{grid-template-columns:minmax(0,1fr)}}
+.takeaways h3{font-size:19px;margin:0 0 6px}
+.takeaways p{margin:0;color:var(--mute)}
+.pair{margin-top:16px}
+.pairsel{margin:10px 0 4px}
+.pairsel select{flex:1 1 200px;min-height:44px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);padding:0 10px}
+.pstats{font-size:15px;margin:6px 0 0}
+#tHeat rect[data-j]{cursor:pointer}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+@media(max-width:600px){table{font-size:13px}}
+</style>
+</head>
+<body>
+<nav><div class="wrap"><a class="brand" href="#top">Rank confidence sequences</a><div class="scroll"><a href="#problem">The problem</a><a href="#how">How it works</a><a href="#results">Results</a><a href="#gallery">Gallery</a><a href="#tool">Try it</a><a href="#python">Python</a><a href="#faq">FAQ</a><a href="#cite">Cite</a></div></div></nav>
+
+<header class="band" id="top">
+ <div class="wrap hero">
+  <div>
+   <a class="logo" href="https://www.gatech.edu"><img src="img/gt-logo.svg" alt="Georgia Institute of Technology" width="720" height="162"></a>
+   <h1>Rank Confidence Sequences</h1>
+   <p class="lead" style="font-size:21px;margin-top:12px;color:var(--mute)">Anytime-Valid Leaderboards</p>
+   <p class="authors"><span>Hamed Khosravi</span> · <span>Prof. Xiaoming Huo</span></p>
+   <p class="emails"><a href="mailto:hkhosravi7@gatech.edu">hkhosravi7@gatech.edu</a> · <a href="mailto:huo@gatech.edu">huo@gatech.edu</a></p>
+   <p class="aff">H. Milton Stewart School of Industrial and Systems Engineering</p>
+   <p class="ask">Which LLM is really the best, and can you know before the evaluation ends?</p>
+   <p class="claim">For every model, a set of ranks that contains its true rank. This holds <em>for all models at once and at every look</em>, with probability at least 1&nbsp;−&nbsp;α, in finite samples. Watch the leaderboard as often as you like, and stop each model's evaluation once its question is answered.</p>
+   <div class="row">
+    <a class="btn solid" href="#tool">Try it on your leaderboard</a>
+    <a class="btn" href="https://github.com/HamedKhosravi99/rank-confidence-sequences-supplement">Code</a>
+    <a class="btn" href="#cite">BibTeX</a>
+    <a class="btn" href="#film">Watch the film</a>
+   </div>
+   <details class="fold"><summary>Abstract</summary><p>Leaderboards rank models by their average scores on benchmark items, and they are consulted repeatedly while the evaluation is still running. Existing confidence intervals for a model's rank control their error rate only if they are computed once, after a number of items chosen in advance. If they are recomputed as results arrive, and the evaluation stops once they look decisive, their error rate exceeds its nominal level. Anytime-valid methods keep their guarantees at all sample sizes simultaneously and hence under any stopping rule. They exist for the accuracy of one model, for one pair of models and for the set of models that may be best. For pairwise battles they also give ranks. None gives ranks when all models are scored on the same items, which makes their scores dependent. We construct rank confidence sequences: for every model, a set of ranks that contains its true rank, simultaneously for all models and at all times, at a chosen error level α, in finite samples. The construction combines betting e-processes, one for each ordered pair of models, with closed testing over the possible orderings of the models. It allows any dependence between the models' scores on an item. The method has two advantages. A leaderboard can be inspected after every item without inflating its error rate. The evaluation of each model can stop as soon as the question asked about it is answered, which saves compute. When results are examined only once, halfway through or later, little power is lost relative to fixed-sample methods. The paper quantifies these advantages in simulations and on public leaderboard data.</p></details>
+   <div class="kpis">
+    <div><b><span class="bad">51%</span> <small>vs</small> 1.6%</b><span>of runs with a false rank claim when six tied models are checked 200 times: fixed-sample rank sets against ours, both at a nominal 5%</span></div>
+    <div><b>6.2%</b><span>of the full MMLU evaluation settles the top-3 status of all 395 LLMs, each model stopping once its own status is certified</span></div>
+    <div><b>0</b><span>wrong reports in 600 runs on real leaderboards</span></div>
+   </div>
+  </div>
+  <figure class="race" style="margin:0" aria-label="Live leaderboard">
+   <h3>Twenty LLMs on MMLU, one question at a time</h3>
+   <p class="sub" id="raceSub">Every eighth of the top 160 models of the Open LLM Leaderboard. The 14,042 questions are treated as a sample from a larger pool; α = 0.05.</p>
+   <div class="key"><span><i class="kb"></i>ranks the data certify</span><span><i class="kd"></i>rank by score so far</span><span><i class="kr"></i>rank on all 14,042 questions</span></div>
+   <div class="axis"><span>Model</span><span style="text-align:right;white-space:nowrap" title="Accuracy so far, in percent">Acc.</span><div class="ticks" id="raceTicks"></div></div>
+   <div id="raceRows"><p class="sub">Loading the leaderboard…</p></div>
+   <div class="ctrl">
+    <button class="btn small" id="racePlay" aria-label="Pause">Pause</button>
+    <input type="range" id="raceScrub" min="0" max="200" value="0" aria-label="Fraction of items evaluated">
+    <select class="speed" id="raceSpeed" aria-label="Playback speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+    <button class="btn small" id="raceNew">New item order</button>
+   </div>
+   <p class="note keys">Keys: space plays or pauses, the arrow keys step through the looks.</p>
+   <div class="counts">
+    <div><b id="cItems">0%</b><span id="cItemsL">of items evaluated</span></div>
+    <div><b id="cPairs">0</b><span>of 190 comparisons certified</span></div>
+    <div><b id="cTiers">1</b><span>certified tiers</span></div>
+    <div><b id="cWrong">0</b><span>statements the full benchmark contradicts</span></div>
+   </div>
+  </figure>
+ </div>
+</header>
+
+<section class="band filmband" id="film">
+ <div class="wrap">
+  <div class="filmframe"><video id="filmVideo" controls preload="none" playsinline poster="media/film_poster.jpg" width="1280" height="720" aria-label="A three-minute tour of the page"><source src="media/film.mp4" type="video/mp4"></video></div>
+  <p class="note" style="text-align:center">A three-minute tour of the page: the problem, how it works, the results, the gallery, the tool, Python, the FAQ and the citation. Music: Erik Satie, Gymnopédie No. 1, played by Robin Alciatore (public domain).</p>
+ </div>
+</section>
+
+<section class="band alt" id="problem">
+ <div class="wrap">
+  <p class="tag">The problem</p>
+  <h2>Leaderboards are read while the evaluation is still running</h2>
+  <ul class="pts">
+   <li><b>Domain</b><div><p>AI evaluation. A leaderboard ranks models, such as LLMs, by their average score on the same benchmark questions.</p></div></li>
+   <li><b>Motivation</b><ul>
+    <li>Evaluating many models on large benchmarks is slow and costly.</li>
+    <li>People check the ranking as results come in and stop once it looks settled.</li>
+    <li>So the ranking has to be right at every look.</li>
+   </ul></li>
+   <li><b>State of the art and its limits</b><ul>
+    <li>Today's rank intervals test every pair of models and correct for the many tests. They hold for one analysis at a sample size fixed in advance.</li>
+    <li>Rechecked as results come in, they make false claims far too often. With six equally good models checked 200 times, they err in 30% to 51% of runs, against a promised 5%.</li>
+    <li>Methods that stay valid at every look answer narrower questions: the accuracy of one model, one pair of models, or which models may be the best. For head-to-head battles judged one pair at a time, they also give ranks.</li>
+    <li>None gives ranks valid at every look when all models answer the same questions.</li>
+   </ul></li>
+   <li><b>What we do</b><ul>
+    <li>Rank confidence sequences give every model a set of ranks that contains its true rank.</li>
+    <li>This holds for all models at once and at every look, with probability at least 1&nbsp;−&nbsp;α, in finite samples.</li>
+    <li>Each model's evaluation can stop as soon as its question is answered, which saves compute.</li>
+   </ul></li>
+  </ul>
+  <div class="card duel" id="duel">
+   <div class="row" style="justify-content:space-between;align-items:baseline"><h3>The same run, read by two methods</h3><output class="note" id="duelPos"></output></div>
+   <p class="note" style="margin:4px 0 12px">Six simulated models answer 2,000 questions. Models A and B are equally good, and so are C and D. Both methods report rank intervals after every 10 questions. A red bar misses the model's true rank, which means the method has made a false claim.</p>
+   <div class="duelgrid">
+    <div class="dpanel" id="dFixed"><h4>Fixed-sample rank intervals, recomputed at every look</h4><p class="dstat" id="dFixedStat"></p><div class="daxis" id="dAxis1"></div><div id="dFixedRows"></div></div>
+    <div class="dpanel ours" id="dOurs"><h4>Rank confidence sequence</h4><p class="dstat" id="dOursStat"></p><div class="daxis" id="dAxis2"></div><div id="dOursRows"></div></div>
+   </div>
+   <div class="ctrl">
+    <button class="btn small" id="duelPlay">Play</button>
+    <input type="range" id="duelScrub" min="0" max="199" value="0" aria-label="Look">
+    <select class="speed" id="duelSpeed" aria-label="Playback speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+    <button class="btn small" id="duelNew">New run</button>
+   </div>
+   <p class="note" id="duelFoot"></p>
+  </div>
+  <div class="two">
+   <div class="card">
+    <div class="row" style="justify-content:space-between"><h3>From the paper: 5,000 runs per point</h3>
+     <div class="seg" id="peekSeg" role="group" aria-label="Scenario"><button data-s="all_tied" aria-pressed="true">Six tied</button><button data-s="tied_leaders" aria-pressed="false">Two tied pairs</button><button data-s="near_ties" aria-pressed="false">Near ties</button></div></div>
+    <svg class="chart" id="peekChart" height="320" role="img" aria-label="Probability that some report is wrong against the number of looks"></svg>
+    <p class="note">Probability that some report is wrong, against the number of equally spaced looks at 2,000 simulated items. Fixed-sample rank sets use Holm's correction over all ordered pairs.</p>
+   </div>
+   <div class="card">
+    <h3>Run it in your browser</h3>
+    <p class="note" style="margin-top:4px">Six models with the same accuracy answer 2,000 simulated questions. Any claim that one beats another is false. Each square is one run, red if some look made a false claim.</p>
+    <div class="row" style="margin-top:10px">
+     <label for="peekLooks" style="font-weight:700;font-size:15px">Looks</label>
+     <select id="peekLooks" style="min-height:44px;border:1.5px solid var(--line);border-radius:10px;padding:0 10px;background:var(--bg)"><option>1</option><option>10</option><option>50</option><option selected>200</option></select>
+     <button class="btn small solid" id="peekRun">Run 200 simulations</button>
+    </div>
+    <div class="waf" id="wafZ"><h4>Fixed-sample, z-test <span>–</span></h4><div class="g"></div></div>
+    <div class="waf" id="wafM"><h4>Fixed-sample, exact McNemar test <span>–</span></h4><div class="g"></div></div>
+    <div class="waf ours" id="wafO"><h4>Rank confidence sequence <span>–</span></h4><div class="g"></div></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="how">
+ <div class="wrap">
+  <p class="tag">How it works</p>
+  <h2>Bet on every pair, then keep the orderings the bets cannot rule out</h2>
+  <p class="lead">Three models answer questions one at a time. Set their accuracies and press play.</p>
+  <div class="xctrl">
+   <div class="sliders" id="xSliders"></div>
+   <div class="row">
+    <button class="btn small solid" id="xPlay">Play</button>
+    <button class="btn small" id="xStep">+10 questions</button>
+    <button class="btn small" id="xReset">Reset</button>
+    <div><div class="big" id="xT">0</div><div class="note">questions so far</div></div>
+   </div>
+  </div>
+  <div class="steps">
+   <div class="card"><h3>1. Bet on every pair</h3><p>For each ordered pair, an imaginary gambler bets that the first model scores higher on the next question. Its wealth can grow large only if that model really is better.</p><div id="xBets"></div></div>
+   <div class="card"><h3>2. Rule out orderings</h3><p>Each ordering of the three models, ties allowed, denies some comparisons. It is discarded once the average wealth on those comparisons reaches 1/α = 20.</p><div class="orders" id="xOrders"></div></div>
+   <div class="card"><h3>3. Report what all survivors agree on</h3><p>Certified comparisons, rank sets, top-k sets and tiers follow from the surviving orderings. All of them are correct at once with probability at least 95%.</p><div class="rep" id="xRep"></div></div>
+  </div>
+  <p class="after">The method makes no assumption about how the models' answers are correlated. Because the report is valid at every look, each model's evaluation can stop as soon as its question is answered: the tool below stops each model once its top-k status is certified.</p>
+  <h3 class="subh" id="math">The method in three formulas</h3>
+  <div class="formulas">
+   <div class="fx"><b>Step 1. Bet on every pair</b><div class="texrow"><div class="tex" data-tex="E^{jl}_t=\frac{1}{|\Lambda|}\sum_{\lambda\in\Lambda}\;\prod_{s\le t}\Bigl(1+\lambda\,\frac{Z^{jl}_s-b^{jl}_s}{1+b^{jl}_s}\Bigr)"></div><div class="tex" data-tex="Z^{jl}_s=X_{sj}-X_{sl}"></div></div><p>The wealth of gamblers who bet a fraction λ of their capital that model j outscores model l, averaged over a grid Λ of bet sizes. The offset b is 0 when the items are a sample. On a fixed benchmark of N items it is <span class="tex-i" data-tex="b^{jl}_s=\max\{-0.99,\min\{1,-S^{jl}_{s-1}/(N-s+1)\}\}"></span>, where S is the score difference so far.</p></div>
+   <div class="fx"><b>Step 2. Rule out orderings</b><div class="texrow"><div class="tex" data-tex="E^{v}_t=\frac{1}{|T(v)|}\sum_{(j,l)\in T(v)}E^{jl}_t"></div><div class="tex" data-tex="v\ \text{is eliminated once}\ \max_{s\le t}E^{v}_s\ \ge\ \frac{1}{\alpha}"></div></div><p>An ordering v of the models, ties allowed, denies the comparisons in T(v): every pair (j, l) in which v ranks l at least as high as j. It is eliminated for good once the average wealth on those comparisons reaches 1/α.</p></div>
+   <div class="fx"><b>Step 3. Report what every surviving ordering agrees on</b><div class="texrow"><div class="tex" data-tex="L_{j,t}=1+\#\{l:\,l\succ j\ \text{certified}\}"></div><div class="tex" data-tex="U_{j,t}=M-\#\{l:\,j\succ l\ \text{certified}\}"></div><div class="tex" data-tex="\Pr\bigl(\forall t:\ \text{every certified}\ j\succ l\ \text{is true}\bigr)\ \ge\ 1-\alpha"></div></div><p>A comparison is certified once every surviving ordering agrees with it. The rank interval of a model runs from one plus the models certified above it to M minus the models certified below it. The guarantee holds at every look at once (Theorem 4.2).</p></div>
+  </div>
+  <h3 class="subh" id="contributions">What the paper adds</h3>
+  <div class="contribs">
+   <div class="contrib"><h4>A leaderboard can be read at any time without inflating its error.</h4><p>With probability at least 1 − α, all rank statements are correct simultaneously, at every look and under any stopping rule.</p><span class="cite">Theorem 4.2</span></div>
+   <div class="contrib"><h4>A leaderboard can state how much of its ranking the data support.</h4><p>Besides certified comparisons and rank sets, the report gives certified top-k sets and tiers. A model in tier s has at least s − 1 models certified above it, so its true rank is s or worse.</p><span class="cite">Theorems 4.3 and 4.4</span></div>
+   <div class="contrib"><h4>Evaluation compute is saved.</h4><p>The evaluation of a model can stop as soon as the question asked about it is answered, for example whether it is in the top three. The guarantee survives even though the decision to stop depends on the observed scores.</p><span class="cite">Proposition 4.5</span></div>
+   <div class="contrib"><h4>The price of these guarantees is small.</h4><p>From the same pairwise evidence, the method certifies every comparison that a Bonferroni correction over the pairs certifies, and its exact version can certify more. At a pre-planned look at halfway, it certifies about as many comparisons as the strongest fixed-sample procedure.</p><span class="cite">Section 4.1 and experiment E4</span></div>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="results">
+ <div class="wrap">
+  <p class="tag">Results</p>
+  <h2>On real leaderboards, no certified statement was wrong and early stopping saved most of the evaluation</h2>
+  <p class="lead">Per-item results of 395 LLMs from the Open LLM Leaderboard. The truth is each model's mean score on the whole benchmark, so every certified statement can be checked.</p>
+  <div class="two">
+   <div class="card">
+    <h3>Share of true comparisons certified</h3>
+    <p class="note" style="margin-top:4px">Blue: halfway through the benchmark. Grey: at the end. Checked at every 1%, mean over 50 item orders. No report was wrong in any run.</p>
+    <div class="bars" id="rScale"></div>
+   </div>
+   <div>
+    <div class="card">
+     <h3>Evaluation needed to settle every model's top-3 status on MMLU</h3>
+     <div class="cost" id="rCost"></div>
+     <p class="note">Share of model-question evaluations of a full run. Each model stops once its own top-3 status is certified. In simulation the same rule costs 22%, against 84% for stopping every model at the same moment.</p>
+    </div>
+    <div class="card" style="margin-top:16px">
+     <h3>Two LLMs with equal mean scores, checked at every 1%</h3>
+     <p class="note" style="margin-top:4px">Share of item orders in which some look names the wrong winner, over the six benchmarks. The line marks 5%.</p>
+     <div class="rng" id="rPairs"></div>
+    </div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="gallery">
+ <div class="wrap">
+  <p class="tag">Gallery</p>
+  <h2>On a 2025 leaderboard of 68 LLMs, five to seventeen models could still be the best, depending on the benchmark</h2>
+  <p class="lead">HELM Capabilities (Stanford CRFM, release of 24 November 2025) scores 68 models on five benchmarks. Each benchmark's questions are treated as a sample from a larger pool of such questions, replayed in a random order, and checked at α = 0.05.</p>
+  <div class="gcards" id="gCards"><p class="note">Computing the five leaderboards…</p></div>
+  <div class="card gdetail">
+   <div class="row" style="justify-content:space-between"><h3 id="gTitle"></h3><div class="row"><button class="btn small" id="gLink">Copy link</button><button class="btn small" id="gOpen">Open in the tool</button></div></div>
+   <p id="gFind" class="gfind"></p>
+   <div id="gBest" class="gbest"></div>
+   <div class="gfilter"><input type="search" id="gSearch" placeholder="Find a model" aria-label="Find a model"><div class="gorgs" id="gOrgs" role="group" aria-label="Developer"></div></div>
+   <div class="glist scroll" id="gList"></div>
+   <p class="note" id="gCount" style="margin:8px 0 0"></p>
+   <button class="btn small" id="gMore" style="margin-top:12px">Show all models</button>
+   <p class="note" style="margin-top:14px">Scores are HELM's main metric for each benchmark, in percent: correct answers for MMLU-Pro, GPQA and Omni-MATH, the share of instructions followed for IFEval, and the rescaled judge score for WildBench. Rows are sorted by score. The blue bar spans the ranks the data certify. Data: per-question results published by HELM; one random question order.</p>
+  </div>
+  <div class="takeaways">
+   <div><h3>The top is shared by several developers</h3><p>The models that could still be #1 come from three developers on MMLU-Pro, five on GPQA, and six on IFEval and WildBench. On Omni-MATH the top narrows to two developers, OpenAI and Qwen.</p></div>
+   <div><h3>A lead of several points can be noise</h3><p>On GPQA, with 446 questions, models up to 9.6 points behind the leader could still be #1. On MMLU-Pro, with 1,000 questions, the margin is 4.4 points.</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="tool">
+ <div class="wrap">
+  <p class="tag">Try it</p>
+  <h2>Certify your own leaderboard</h2>
+  <p class="lead">Drop in a table of every model's score on each item (Excel, CSV, TXT or Markdown), or the per-sample logs of lm-evaluation-harness, HELM or Inspect. The tool replays the evaluation in a random item order and gives a leaderboard with certified ranks, top-k status and tiers at every look. Your file stays in your browser.</p>
+  <div class="uses">
+   <div><b>Monitor a running evaluation</b><span>Look after every batch without inflating the error rate.</span></div>
+   <div><b>Stop models early</b><span>Retire each model once its top-k status is certified.</span></div>
+   <div><b>Report ranks with a guarantee</b><span>Rank intervals and tiers that hold for all models at once.</span></div>
+  </div>
+  <div class="tool">
+   <form class="card form" id="tForm" autocomplete="off">
+    <label for="tData">Data</label>
+    <select id="tData"></select>
+    <div id="tOwn" hidden>
+     <div class="drop" id="tDrop"><span id="tDropMsg">Drop files or a folder here. A table (Excel, CSV, TSV, TXT, Markdown) or evaluation logs from lm-evaluation-harness, HELM or Inspect.</span>
+      <input type="file" id="tFile" multiple accept=".xlsx,.xlsm,.xls,.csv,.tsv,.txt,.md,.markdown,.json,.jsonl,.eval,text/csv,text/plain,text/markdown,application/json">
+      <button type="button" class="btn small" id="tFolderBtn" style="margin-top:8px">Choose a folder of logs</button>
+      <input type="file" id="tFolder" webkitdirectory multiple hidden>
+     </div>
+     <div id="tMetricBox" hidden><label for="tMetric">Metric</label><select id="tMetric"></select></div>
+     <div id="tTaskBox" hidden><label for="tTask">Task</label><select id="tTask"></select></div>
+     <label for="tSheet" id="tSheetL" hidden>Sheet</label>
+     <select id="tSheet" hidden></select>
+     <label for="tPaste">Or paste a table</label>
+     <textarea id="tPaste" placeholder="question,model_a,model_b,model_c&#10;q1,1,0,1&#10;q2,0.5,1,0&#10;…"></textarea>
+     <button type="button" class="btn small" id="tSample" style="margin-top:8px">Fill in a sample</button>
+     <label class="chk"><input type="checkbox" id="tT">Models are rows, items are columns</label>
+     <p class="note" style="margin:4px 0 0">Tables: one row per item and one column per model, with model names in the first row, or a long table with columns named model, item and score. Logs: the samples_*.jsonl files of lm-evaluation-harness (run with --log_samples), HELM run folders, or Inspect .eval and .json logs, one folder per model where the logs do not name it. Scores lie between 0 and 1.</p>
+     <p class="note" id="tLoaded" role="status" style="font-weight:700"></p>
+    </div>
+    <label for="tK">Question: is the model in the top k?</label>
+    <input type="number" id="tK" min="1" value="3">
+    <label class="chk"><input type="checkbox" id="tRetire" checked>Stop evaluating a model once its top-k status is certified</label>
+    <label for="tAlpha">Error level α</label>
+    <select id="tAlpha"><option value="0.01">0.01</option><option value="0.05" selected>0.05</option><option value="0.1">0.10</option></select>
+    <label for="tMode">The ranking is about</label>
+    <select id="tMode"><option value="stream" selected>A larger pool the items are sampled from</option><option value="finite">Only these items, evaluated in random order</option></select>
+    <details style="margin-top:12px"><summary style="font-weight:700;font-size:14.5px;cursor:pointer;min-height:32px">More settings</summary>
+     <label for="tLooks">Look every</label>
+     <select id="tLooks"><option value="0.005">0.5% of items</option><option value="0.01" selected>1% of items</option><option value="0.05">5% of items</option><option value="1">item</option></select>
+     <label for="tMethod">Certification</label>
+     <select id="tMethod"><option value="auto" selected>Automatic</option><option value="exact">Exact closed test (up to 7 models)</option><option value="pooling">Transitivity pooling</option><option value="bonferroni">e-Bonferroni</option></select>
+     <label for="tBet">Bet</label>
+     <select id="tBet"><option value="mixture" selected>Mixture of five fixed bets</option><option value="fixed">Fixed bet 0.25</option></select>
+     <label class="chk"><input type="checkbox" id="tShuffle" checked>Shuffle the items</label>
+     <label for="tSeed">Seed of the item order</label>
+     <input type="number" id="tSeed" value="1" min="0">
+    </details>
+    <div class="row" style="margin-top:16px"><button class="btn solid" id="tRun" type="submit">Run</button><button class="btn" type="button" id="tStop" hidden>Stop</button></div>
+    <div class="prog" id="tProg"><i></i></div>
+    <p class="err" id="tErr" role="alert"></p>
+   </form>
+   <div class="out" id="tOut">
+    <h3 class="find" id="tFind">Choose data and press Run.</h3>
+    <div class="scrub"><button class="btn small" type="button" id="tPlay">Play</button><input type="range" id="tScrub" min="0" max="0" value="0" aria-label="Look"><select class="speed" id="tSpeed" aria-label="Playback speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select><output id="tPos"></output></div>
+    <p class="note keys">Keys: space plays or pauses, the arrow keys step through the looks.</p>
+    <div class="chips" id="tChips"></div>
+    <div class="panes">
+     <div class="card"><h3>What is certified as the items come in</h3><svg class="chart" id="tCurve" height="230" role="img" aria-label="Certified share against items evaluated"></svg></div>
+     <div class="card"><h3>Evidence between pairs</h3><svg class="chart" id="tHeat" height="230" role="img" aria-label="Pairwise evidence"></svg><p class="note" id="tHeatNote"></p></div>
+    </div>
+    <div class="card pair" id="tPair">
+     <h3>Compare two models</h3>
+     <p class="note">Pick two models, or click a cell of the evidence matrix. The lines show how the evidence that one beats the other grew as the items came in.</p>
+     <div class="row pairsel"><select id="pA" aria-label="First model"></select><span class="note">and</span><select id="pB" aria-label="Second model"></select></div>
+     <svg class="chart" id="pChart" height="250" role="img" aria-label="Evidence between two models against items evaluated"></svg>
+     <p class="pstats" id="pStats"></p>
+    </div>
+    <div class="tablebox scroll"><table id="tTable"></table></div>
+    <div class="copyrow"><button class="btn small" type="button" id="tCopyCsv">Copy report as CSV</button><button class="btn small" type="button" id="tDlCsv">Download CSV</button><button class="btn small" type="button" id="tCopyPy">Copy Python code</button><button class="btn small" type="button" id="tCopyLink">Copy link to this example</button><span class="note" id="tCopyMsg" role="status"></span></div>
+    <div class="card use" id="tUse">
+     <h3>Use this result</h3>
+     <div class="seg" id="uSeg" role="group" aria-label="Output"><button type="button" data-u="fig" aria-pressed="true">Figure</button><button type="button" data-u="methods" aria-pressed="false">Methods paragraph</button><button type="button" data-u="badge" aria-pressed="false">Badge</button></div>
+     <div class="upane" id="uFig">
+      <p class="note">The certified leaderboard at the look shown, as a figure for papers and slides.</p>
+      <label class="chk" style="font-size:15px"><input type="checkbox" id="uTop">Only the first 30 models</label>
+      <div class="figbox scroll" id="uFigView"></div>
+      <div class="copyrow"><button class="btn small" type="button" id="uSvg">Download SVG</button><button class="btn small" type="button" id="uPng">Download PNG</button><button class="btn small" type="button" id="uCopySvg">Copy SVG</button></div>
+     </div>
+     <div class="upane" id="uMethods" hidden>
+      <p class="note">A paragraph for your paper that describes the settings used, with the reference.</p>
+      <textarea id="uText" readonly rows="9"></textarea>
+      <div class="copyrow"><button class="btn small" type="button" id="uCopyText">Copy paragraph</button></div>
+     </div>
+     <div class="upane" id="uBadge" hidden>
+      <p class="note">A badge for a model card or README, with the model's certified rank at the look shown.</p>
+      <div class="row" style="align-items:flex-end">
+       <div style="flex:1 1 220px"><label for="uModel">Model</label><select id="uModel"></select></div>
+       <div style="flex:1 1 160px"><label for="uBench">Benchmark name</label><input type="text" id="uBench"></div>
+      </div>
+      <div class="badgeview" id="uBadgeView"></div>
+      <div class="copyrow"><button class="btn small" type="button" id="uCopyMd">Copy Markdown</button><button class="btn small" type="button" id="uBadgeSvg">Download SVG</button></div>
+      <p class="note" id="uMdNote"></p>
+     </div>
+    </div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="python">
+ <div class="wrap">
+  <p class="tag">Python</p>
+  <h2>Use it in your own evaluation code</h2>
+  <p class="lead">A small package that needs only NumPy and SciPy. Report as often as you like, and retire models whenever your rule says so.</p>
+  <div class="two" style="margin-top:12px">
+   <div>
+    <div class="code"><button class="btn" data-copy="pyInstall">Copy</button><pre id="pyInstall">pip install "git+https://github.com/HamedKhosravi99/rank-confidence-sequences-supplement#subdirectory=code"</pre></div>
+    <div class="code"><button class="btn" data-copy="pyUse">Copy</button><pre id="pyUse">import numpy as np
+from rcs import RankConfidenceSequence
+
+# scores: items x models, values in [0, 1]
+rng = np.random.default_rng(0)
+order = rng.permutation(len(scores))  # random order, drawn in advance
+seq = RankConfidenceSequence(scores.shape[1], alpha=0.05,
+                             population_size=len(scores))
+for t in order:
+    seq.observe(np.where(seq.active, scores[t], np.nan))
+    rep = seq.report()               # look at any time
+    settled = rep.top_k(3) != 0      # top-3 status certified
+    for j in np.flatnonzero(settled & seq.active):
+        seq.retire(int(j))           # stop evaluating model j
+
+print(rep.lower, rep.upper, rep.tier)</pre></div>
+   </div>
+   <div>
+    <h3>What the report contains</h3>
+    <ul>
+     <li><b>Certified comparisons:</b> pairs in which one model has a strictly higher mean score.</li>
+     <li><b>Rank intervals:</b> for model j, from 1 plus the number of models certified better, to M minus the number certified worse.</li>
+     <li><b>Top-k status:</b> certified in, certified out, or open.</li>
+     <li><b>Tiers:</b> tier 1 has no certified better model. Each later tier sits below a model of the tier before.</li>
+    </ul>
+    <h3 style="margin-top:20px">When the guarantee holds</h3>
+    <ul>
+     <li>Per-item scores lie in [0, 1]. Any correlation between models on the same item is allowed.</li>
+     <li>On a fixed benchmark the items are evaluated in a uniformly random order, which you control. The target is the mean score on the whole benchmark.</li>
+     <li>For a stream of new items, the items are independent draws from one population.</li>
+     <li>The number of models and α are fixed before the data are seen.</li>
+    </ul>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="faq">
+ <div class="wrap faq">
+  <p class="tag">FAQ</p>
+  <h2>Questions people ask first</h2>
+  <details><summary>What exactly is guaranteed?</summary><p>With probability at least 1 − α, every statement the method makes is true: every certified comparison, rank interval, top-k status and tier, for all models at once and at every look. This holds however often you look and whenever you stop.</p></details>
+  <details><summary>How is this different from bootstrap confidence intervals for ranks?</summary><p>Bootstrap rank intervals are built for one analysis at a sample size fixed in advance. Recomputed as results arrive, they lose their guarantee, as the problem section shows. Rank confidence sequences keep it. Examined once, halfway through a fixed benchmark, ours matched or beat the bootstrap step-down rank sets on five of six benchmarks in the paper and trailed by four percentage points on the sixth.</p></details>
+  <details><summary>How does this relate to Chatbot Arena's intervals?</summary><p>Arena ranks models from pairwise battles. Anytime-valid ranks already exist for that setting. Here every model answers the same items, so their scores on an item are dependent. To our knowledge this is the first method that gives anytime-valid ranks in that setting, and it needs no model of the dependence.</p></details>
+  <details><summary>Do the items have to come in a random order?</summary><p>On a fixed benchmark, yes: draw the order at random before the evaluation starts. The tool does this with a seed. Choose the seed before seeing results, since rerunning with new seeds until an answer appears voids the guarantee. For a stream of new items, the items must be independent draws from one population.</p></details>
+  <details><summary>Can I stop evaluating some models early?</summary><p>Yes. Any rule based on what has been reported so far is allowed, for example stopping a model once its top-k status is certified. Statements already made about a stopped model remain valid.</p></details>
+  <details><summary>Can I add a model partway through?</summary><p>No. The set of models and α are fixed before the data are seen. To include a new model, start a new run with all the models.</p></details>
+  <details><summary>Which scores can I use?</summary><p>Any score between 0 and 1 for each model on each item: correctness, partial credit, or a judge's rating rescaled to [0, 1]. Scores of different models on the same item may be correlated in any way.</p></details>
+  <details><summary>How large can the leaderboard be?</summary><p>The browser tool uses the exact test for up to 7 models and transitivity pooling beyond, as in the paper's real-data experiments. The 395-model example runs in under a minute. The Python package also computes the exact test for larger leaderboards, by integer programming.</p></details>
+ </div>
+</section>
+
+<section class="band" id="cite">
+ <div class="wrap">
+  <p class="tag">Cite</p>
+  <h2>BibTeX</h2>
+  <div class="code" style="max-width:820px"><button class="btn" data-copy="bib">Copy</button><pre id="bib">@misc{khosravi2026rank,
+  title  = {Rank Confidence Sequences: Anytime-Valid Leaderboards},
+  author = {Khosravi, Hamed and Huo, Xiaoming},
+  year   = {2026}
+}</pre></div>
+ </div>
+</section>
+
+<footer class="band">
+ <div class="wrap">
+  <p class="row" style="gap:6px 18px"><a href="#top">Top</a><a href="#tool">Try it</a><a href="https://github.com/HamedKhosravi99/rank-confidence-sequences-supplement">Code</a><a href="#cite">Cite</a><a href="media/leaderboard.mp4">Video (MP4)</a><a href="media/leaderboard.gif">Animation (GIF)</a></p>
+  <p>Hamed Khosravi and Xiaoming Huo, H. Milton Stewart School of Industrial and Systems Engineering, Georgia Institute of Technology.</p>
+  <p>Leaderboard data: per-item results of the Open LLM Leaderboard (January 2024 snapshot) as released by <a href="https://github.com/felipemaiapolo/tinyBenchmarks">tinyBenchmarks</a> (Maia Polo et al., ICML 2024). Gallery data: per-question results of <a href="https://crfm.stanford.edu/helm/capabilities/latest/">HELM Capabilities</a> (Stanford CRFM, release v1.15.0). Code and result files: <a href="https://github.com/HamedKhosravi99/rank-confidence-sequences-supplement">GitHub</a>.</p>
+ </div>
+</footer>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

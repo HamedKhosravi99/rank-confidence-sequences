@@ -1,0 +1,4 @@
+.fonts/
+tools/.fonts/
+tools/check_cases.json
+tools/tmp/
